@@ -1,0 +1,8 @@
+{
+  "name": "JUCO Sentinel OS",
+  "description": "Système d'exploitation de cybersécurité de pointe conçu par Justin Judicaël Yehouessi (Juco). Intègre SIEM/XDR, orchestration SOAR, et auto-défense par IA (Gemini).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

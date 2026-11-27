@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "Server": {
+      "title": "Server Node",
+      "description": "Information about a managed infrastructure node",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "group": { "type": "string" },
+        "cpu": { "type": "number" },
+        "ram": { "type": "number" },
+        "disk": { "type": "number" },
+        "latency": { "type": "number" },
+        "requestsPerSecond": { "type": "number" },
+        "ownerId": { "type": "string" },
+        "ssl": {
+          "type": "object",
+          "properties": {
+            "status": { "type": "string", "enum": ["valid", "expired", "missing", "warning"] },
+            "issuer": { "type": "string" },
+            "expiryDate": { "type": "string" },
+            "autoRenew": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["id", "name", "ownerId"]
+    },
+    "AttackerRecord": {
+      "title": "Attacker Record",
+      "description": "Information about a detected threat source",
+      "type": "object",
+      "properties": {
+        "ip": { "type": "string" },
+        "location": { "type": "string" },
+        "riskScore": { "type": "number" },
+        "totalAttempts": { "type": "number" },
+        "lastSeen": { "type": "number" },
+        "lastAttackType": { "type": "string" },
+        "blockingLevel": { "type": "string", "enum": ["none", "temporary", "permanent", "strict"] },
+        "status": { "type": "string", "enum": ["monitored", "flagged", "blacklisted"] },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["ip", "ownerId"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "Dashboard configuration for a specific user",
+      "type": "object",
+      "properties": {
+        "language": { "type": "string", "enum": ["fr", "en", "ru", "es", "de"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "autoResponseEnabled": { "type": "boolean" },
+        "userId": { "type": "string" }
+      },
+      "required": ["userId"]
+    },
+    "FirewallRule": {
+      "title": "Firewall Rule",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ip": { "type": "string" },
+        "action": { "type": "string" },
+        "description": { "type": "string" },
+        "priority": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "ownerId": { "type": "string" }
+      }
+    },
+    "HoneypotNode": {
+      "title": "Honeypot Node",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "location": { "type": "string" },
+        "targetType": { "type": "string" },
+        "activeAttacks": { "type": "number" },
+        "totalCatches": { "type": "number" },
+        "status": { "type": "string" },
+        "ownerId": { "type": "string" }
+      }
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "user": { "type": "string" },
+        "action": { "type": "string" },
+        "resource": { "type": "string" },
+        "status": { "type": "string" },
+        "details": { "type": "string" },
+        "severity": { "type": "string" },
+        "ownerId": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/servers/{serverId}": {
+      "schema": "Server",
+      "description": "Managed infrastructure nodes"
+    },
+    "/attackers/{ip}": {
+      "schema": "AttackerRecord",
+      "description": "Registry of identified threats"
+    },
+    "/settings/{userId}": {
+      "schema": "UserSettings",
+      "description": "Privacy-specific user dashboard settings"
+    },
+    "/firewall/{ruleId}": {
+      "schema": "FirewallRule"
+    },
+    "/honeypots/{potId}": {
+      "schema": "HoneypotNode"
+    },
+    "/audit/{logId}": {
+      "schema": "AuditLog"
+    }
+  }
+}

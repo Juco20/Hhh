@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.]+$');
+    }
+
+    function isValidOwner(data) {
+      return (!('ownerId' in data) || data.ownerId == request.auth.uid);
+    }
+
+    // --- Match Rules ---
+
+    match /servers/{serverId} {
+      allow get: if isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(serverId) && isValidOwner(incoming());
+      allow update: if isOwner(existing().ownerId) && isValidOwner(incoming()) 
+        && incoming().ownerId == existing().ownerId;
+      allow delete: if isOwner(existing().ownerId);
+    }
+
+    match /attackers/{ip} {
+      allow get: if isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(ip.replace('\\.', '_')) && isValidOwner(incoming());
+      allow update: if isOwner(existing().ownerId) && isValidOwner(incoming())
+        && incoming().ownerId == existing().ownerId;
+      allow delete: if isOwner(existing().ownerId);
+    }
+
+    match /settings/{userId} {
+      allow get: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+
+    match /firewall/{ruleId} {
+      allow get: if isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(ruleId) && isValidOwner(incoming());
+      allow delete: if isOwner(existing().ownerId);
+    }
+
+    match /honeypots/{potId} {
+      allow get: if isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(potId) && isValidOwner(incoming());
+      allow update: if isOwner(existing().ownerId) && isValidOwner(incoming());
+      allow delete: if isOwner(existing().ownerId);
+    }
+
+    match /audit/{logId} {
+      allow get: if isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(logId) && isValidOwner(incoming());
+      allow delete: if isOwner(existing().ownerId);
+    }
+
+    match /incidents/{incidentId} {
+      allow get: if isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(incidentId) && isValidOwner(incoming());
+      allow update: if isOwner(existing().ownerId) && isValidOwner(incoming());
+      allow delete: if isOwner(existing().ownerId);
+    }
+
+    match /integrity_logs/{logId} {
+      allow get: if isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(logId) && isValidOwner(incoming());
+      allow delete: if isOwner(existing().ownerId);
+    }
+  }
+}
